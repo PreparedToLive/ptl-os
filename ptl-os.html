@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PTL Business OS</title>
+<style>
+  :root {
+    --accent: #1D9E75;
+    --accent-light: #E1F5EE;
+    --accent-mid: #0F6E56;
+    --accent-dark: #085041;
+    --warn: #BA7517;
+    --warn-light: #FAEEDA;
+    --warn-dark: #633806;
+    --danger: #A32D2D;
+    --danger-light: #FCEBEB;
+    --info: #185FA5;
+    --info-light: #E6F1FB;
+    --info-dark: #0C447C;
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --purple-dark: #3C3489;
+    --pink: #993556;
+    --pink-light: #FBEAF0;
+    --gray-light: #F1EFE8;
+    --gray-mid: #888780;
+    --gray-dark: #444441;
+    --bg: #f8f7f4;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9b9b98;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Georgia', serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0 1.5rem;
+    height: 52px;
+  }
+  .nav-logo {
+    font-family: 'Georgia', serif;
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--accent-dark);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-right: 2rem;
+    flex-shrink: 0;
+  }
+  .nav-tabs { display: flex; gap: 0; flex: 1; }
+  .nav-tab {
+    padding: 0 1.25rem;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    font-family: 'Arial', sans-serif;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent-dark); border-bottom-color: var(--accent); font-weight: bold; }
+
+  /* GLOBAL PROGRESS */
+  .global-progress {
+    background: var(--accent-dark);
+    color: white;
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+  .gp-label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.7; font-family: Arial, sans-serif; margin-bottom: 4px; }
+  .gp-track { height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px; overflow: hidden; flex: 1; }
+  .gp-fill { height: 100%; background: #9FE1CB; border-radius: 3px; transition: width 0.4s ease; }
+  .gp-pct { font-size: 32px; font-weight: bold; min-width: 70px; text-align: right; }
+  .gp-sub { font-size: 12px; opacity: 0.6; font-family: Arial, sans-serif; text-align: right; }
+  .gp-info { flex: 1; }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* TABS */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* SECTION HEADERS */
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-family: Arial, sans-serif;
+    margin: 2rem 0 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* PILLAR */
+  .pillar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+  .pillar-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .pillar-header:hover { background: var(--bg); }
+  .pillar-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .pillar-name { font-size: 14px; font-weight: bold; font-family: Arial, sans-serif; flex: 1; letter-spacing: 0.02em; }
+  .pillar-stats { font-size: 12px; color: var(--text-muted); font-family: Arial, sans-serif; }
+  .pillar-mini-bar { width: 80px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .pillar-mini-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+  .pillar-chevron { font-size: 10px; color: var(--text-faint); transition: transform 0.2s; font-family: Arial, sans-serif; }
+  .pillar-chevron.open { transform: rotate(90deg); }
+  .pillar-body { display: none; border-top: 1px solid var(--border); }
+  .pillar-body.open { display: block; }
+
+  /* ITEMS */
+  .item-group { border-bottom: 1px solid var(--border); }
+  .item-group:last-child { border-bottom: none; }
+  .item-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.75rem 1.25rem;
+    cursor: pointer;
+    background: var(--bg);
+    transition: background 0.15s;
+  }
+  .item-header:hover { background: #efefeb; }
+  .item-checkbox { accent-color: var(--accent); width: 15px; height: 15px; flex-shrink: 0; cursor: pointer; }
+  .item-title { font-size: 14px; font-family: Arial, sans-serif; flex: 1; }
+  .item-title.done { text-decoration: line-through; color: var(--text-muted); }
+  .item-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    flex-shrink: 0;
+    letter-spacing: 0.04em;
+  }
+  .tag-built { background: var(--accent-light); color: var(--accent-mid); }
+  .tag-wip { background: var(--warn-light); color: var(--warn); }
+  .tag-todo { background: var(--gray-light); color: var(--gray-mid); }
+  .tag-priority { background: var(--danger-light); color: var(--danger); }
+  .item-expand { font-size: 10px; color: var(--text-faint); margin-left: 4px; transition: transform 0.2s; font-family: Arial, sans-serif; }
+  .item-expand.open { transform: rotate(90deg); }
+
+  /* SUBTASKS */
+  .subtask-list { display: none; padding: 0 1.25rem 0.75rem 3.5rem; }
+  .subtask-list.open { display: block; }
+  .subtask {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .subtask:last-child { border-bottom: none; }
+  .subtask input[type=checkbox] { accent-color: var(--accent); margin-top: 3px; flex-shrink: 0; cursor: pointer; }
+  .subtask-label { font-size: 13px; font-family: Arial, sans-serif; color: var(--text); line-height: 1.5; flex: 1; }
+  .subtask-label.done { text-decoration: line-through; color: var(--text-faint); }
+  .subtask-note { font-size: 11px; color: var(--text-faint); font-style: italic; margin-left: 4px; }
+
+  /* CALENDAR TAB */
+  .week-block { margin-bottom: 2.5rem; }
+  .week-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-family: Arial, sans-serif;
+    margin-bottom: 0.75rem;
+  }
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+  }
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0.875rem 1.25rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .day-header:hover { background: var(--bg); }
+  .day-name { font-size: 14px; font-weight: bold; font-family: Arial, sans-serif; min-width: 110px; }
+  .day-date { font-size: 12px; color: var(--text-muted); font-family: Arial, sans-serif; }
+  .day-hours { font-size: 12px; font-family: Arial, sans-serif; margin-left: auto; }
+  .day-hours span { background: var(--info-light); color: var(--info-dark); padding: 2px 8px; border-radius: 20px; font-weight: bold; font-size: 11px; }
+  .day-off .day-hours span { background: var(--gray-light); color: var(--gray-mid); }
+  .day-body { display: none; border-top: 1px solid var(--border); }
+  .day-body.open { display: block; }
+  .time-block-row {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .time-block-row:last-child { border-bottom: none; }
+  .time-col { width: 90px; flex-shrink: 0; padding: 0.625rem 0.875rem; font-size: 12px; color: var(--text-faint); font-family: Arial, sans-serif; border-right: 1px solid var(--border); }
+  .task-col { flex: 1; padding: 0.625rem 1rem; }
+  .task-title { font-size: 13px; font-family: Arial, sans-serif; font-weight: bold; color: var(--text); }
+  .task-detail { font-size: 12px; color: var(--text-muted); font-family: Arial, sans-serif; margin-top: 2px; }
+  .block-type {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 20px;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .type-build { background: var(--info-light); color: var(--info-dark); }
+  .type-content { background: var(--accent-light); color: var(--accent-mid); }
+  .type-strategy { background: var(--purple-light); color: var(--purple-dark); }
+  .type-email { background: var(--warn-light); color: var(--warn-dark); }
+  .type-review { background: var(--gray-light); color: var(--gray-dark); }
+  .type-batch { background: var(--pink-light); color: var(--pink); }
+
+  /* AUTOMATION TAB */
+  .auto-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+  .auto-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 1.25rem;
+  }
+  .auto-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .auto-body-text { flex: 1; }
+  .auto-title { font-size: 14px; font-weight: bold; font-family: Arial, sans-serif; margin-bottom: 4px; }
+  .auto-who { font-size: 11px; font-family: Arial, sans-serif; font-weight: bold; letter-spacing: 0.05em; padding: 2px 8px; border-radius: 20px; display: inline-block; margin-bottom: 6px; }
+  .who-claude { background: var(--info-light); color: var(--info-dark); }
+  .who-manychat { background: var(--accent-light); color: var(--accent-mid); }
+  .who-kit { background: var(--warn-light); color: var(--warn-dark); }
+  .who-cowork { background: var(--purple-light); color: var(--purple-dark); }
+  .who-metricool { background: var(--pink-light); color: var(--pink); }
+  .auto-desc { font-size: 13px; font-family: Arial, sans-serif; color: var(--text-muted); line-height: 1.6; }
+  .auto-time-save { font-size: 12px; font-family: Arial, sans-serif; color: var(--accent-mid); font-weight: bold; margin-top: 6px; }
+
+  /* RESET */
+  .reset-row { display: flex; justify-content: flex-end; margin-top: 2rem; }
+  .reset-btn {
+    padding: 0.5rem 1.25rem;
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .reset-btn:hover { background: var(--bg); }
+
+  .celebrate {
+    display: none;
+    background: var(--accent-light);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    text-align: center;
+    font-size: 15px;
+    color: var(--accent-dark);
+    font-weight: bold;
+    margin-bottom: 1.5rem;
+    font-family: Arial, sans-serif;
+  }
+
+  .day-off-msg { padding: 1rem 1.25rem; font-size: 13px; color: var(--text-muted); font-family: Arial, sans-serif; font-style: italic; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">PTL OS</div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchTab('checklist')">Business Map</div>
+    <div class="nav-tab" onclick="switchTab('calendar')">Calendar</div>
+    <div class="nav-tab" onclick="switchTab('automations')">Automations</div>
+  </div>
+</nav>
+
+<div class="global-progress">
+  <div class="gp-info">
+    <div class="gp-label">Overall build progress</div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="gp-track"><div class="gp-fill" id="gp-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div>
+    <div class="gp-pct" id="gp-pct">0%</div>
+    <div class="gp-sub" id="gp-sub">0 of 0 done</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ CHECKLIST TAB -->
+<div class="tab-content active" id="tab-checklist">
+<div class="main">
+  <div class="celebrate" id="celebrate">PTL is fully built. Every system is live. Now scale it.</div>
+  <div id="pillars-container"></div>
+  <div class="reset-row"><button class="reset-btn" onclick="resetAll()">Reset all progress</button></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ CALENDAR TAB -->
+<div class="tab-content" id="tab-calendar">
+<div class="main">
+  <div id="calendar-container"></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ AUTOMATIONS TAB -->
+<div class="tab-content" id="tab-automations">
+<div class="main">
+  <div id="auto-container"></div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════
+
+const PILLARS = [
+  {
+    id:"brand", label:"Brand Foundation", color:"#888780", dot:"#444441",
+    items:[
+      { id:"b1", label:"Mission statement + core promise", tag:"built", subs:[
+        {id:"b1a", label:"Written and finalized"},
+        {id:"b1b", label:"Added to website/about page"},
+        {id:"b1c", label:"Added to all social bios"},
+      ]},
+      { id:"b2", label:"Resilience Pyramid documented (all 6 layers)", tag:"built", subs:[
+        {id:"b2a", label:"All 6 layers written out with descriptions"},
+        {id:"b2b", label:"Visual pyramid graphic created"},
+        {id:"b2c", label:"Used as content pillar map"},
+      ]},
+      { id:"b3", label:"Brand voice guide", tag:"built", subs:[
+        {id:"b3a", label:"Short declarative sentence style documented"},
+        {id:"b3b", label:"You-accusation hook format documented"},
+        {id:"b3c", label:"Binary contrast close documented"},
+        {id:"b3d", label:"Example scripts written for each format"},
+      ]},
+      { id:"b4", label:"Logo + visual identity", tag:"wip", subs:[
+        {id:"b4a", label:"Logo finalized (primary + icon versions)"},
+        {id:"b4b", label:"Color palette locked"},
+        {id:"b4c", label:"Font pairing locked"},
+        {id:"b4d", label:"Brand kit saved (Canva or similar)"},
+      ]},
+      { id:"b5", label:"Custom website (replacing Carrd)", tag:"wip", subs:[
+        {id:"b5a", label:"Domain purchased and pointed"},
+        {id:"b5b", label:"Homepage built"},
+        {id:"b5c", label:"About page built"},
+        {id:"b5d", label:"Start here / resource page built"},
+        {id:"b5e", label:"Kit opt-in forms embedded"},
+        {id:"b5f", label:"Stripe checkout linked"},
+        {id:"b5g", label:"GA4 analytics installed"},
+        {id:"b5h", label:"Site goes live"},
+      ]},
+      { id:"b6", label:"Link-in-bio page", tag:"todo", subs:[
+        {id:"b6a", label:"All lead magnets linked"},
+        {id:"b6b", label:"Paid products linked"},
+        {id:"b6c", label:"Updated across all platforms"},
+      ]},
+    ]
+  },
+  {
+    id:"lm", label:"Lead Magnets", color:"#1D9E75", dot:"#0F6E56",
+    items:[
+      { id:"lm1", label:"Total Food Storage System (free calculator)", tag:"built", subs:[
+        {id:"lm1a", label:"Calculator functional and live"},
+        {id:"lm1b", label:"Landing page live (Kit)"},
+        {id:"lm1c", label:"Thank you page live"},
+        {id:"lm1d", label:"Welcome email 1 — deliver the tool"},
+        {id:"lm1e", label:"Welcome email 2 — why food storage matters"},
+        {id:"lm1f", label:"Welcome email 3 — introduce paid upgrade"},
+        {id:"lm1g", label:"Bridge email — transition to main nurture"},
+        {id:"lm1h", label:"ManyChat IG flow — keyword trigger live"},
+        {id:"lm1i", label:"ManyChat IG — DM delivers landing page link"},
+        {id:"lm1j", label:"Upsell to paid Tier 1 in sequence"},
+      ]},
+      { id:"lm2", label:"5-Day Countertop Food System", tag:"built", subs:[
+        {id:"lm2a", label:"Guide content complete"},
+        {id:"lm2b", label:"Landing page live (Kit)"},
+        {id:"lm2c", label:"Thank you page live"},
+        {id:"lm2d", label:"Welcome email 1 — deliver the guide"},
+        {id:"lm2e", label:"Welcome email 2 — day 1 microgreens setup"},
+        {id:"lm2f", label:"Welcome email 3 — day 3 check-in + sprouts"},
+        {id:"lm2g", label:"Welcome email 4 — day 5 harvest + next steps"},
+        {id:"lm2h", label:"Bridge email — transition to main nurture"},
+        {id:"lm2i", label:"ManyChat IG flow — keyword trigger live"},
+        {id:"lm2j", label:"ManyChat IG — DM delivers landing page link"},
+      ]},
+      { id:"lm3", label:"Resilience Blueprint", tag:"built", subs:[
+        {id:"lm3a", label:"Blueprint content complete"},
+        {id:"lm3b", label:"Landing page live (Kit)"},
+        {id:"lm3c", label:"Thank you page live"},
+        {id:"lm3d", label:"Welcome email 1 — deliver the blueprint"},
+        {id:"lm3e", label:"Welcome email 2 — walk through layer 1-2"},
+        {id:"lm3f", label:"Welcome email 3 — walk through layer 3-4"},
+        {id:"lm3g", label:"Welcome email 4 — walk through layer 5-6 + CTA"},
+        {id:"lm3h", label:"Bridge email — transition to main nurture"},
+        {id:"lm3i", label:"ManyChat IG flow — keyword trigger live"},
+        {id:"lm3j", label:"ManyChat IG — DM delivers landing page link"},
+      ]},
+    ]
+  },
+  {
+    id:"paid", label:"Paid Products", color:"#EF9F27", dot:"#BA7517",
+    items:[
+      { id:"p1", label:"Essential Guide To Food Storage (ebook)", tag:"built", subs:[
+        {id:"p1a", label:"Ebook content complete + formatted"},
+        {id:"p1b", label:"Sales page live"},
+        {id:"p1c", label:"Stripe checkout live"},
+        {id:"p1d", label:"Thank you / delivery page live"},
+        {id:"p1e", label:"Post-purchase email — deliver the ebook"},
+        {id:"p1f", label:"Post-purchase email — tips to use it"},
+        {id:"p1g", label:"ManyChat IG flow for paid offer promotion"},
+      ]},
+      { id:"p2", label:"Total Food Storage System — Paid Tier 1", tag:"built", subs:[
+        {id:"p2a", label:"Macro breakdown feature live"},
+        {id:"p2b", label:"Rationing mode live"},
+        {id:"p2c", label:"Acquisition planning live"},
+        {id:"p2d", label:"Shopping lists live"},
+        {id:"p2e", label:"Sales / upgrade page live"},
+        {id:"p2f", label:"Stripe checkout live"},
+        {id:"p2g", label:"Thank you page live"},
+        {id:"p2h", label:"Post-purchase welcome email"},
+        {id:"p2i", label:"ManyChat IG flow for upgrade promotion"},
+      ]},
+      { id:"p3", label:"72-Hour Quickstart Mini Course", tag:"wip", subs:[
+        {id:"p3a", label:"Course outline complete"},
+        {id:"p3b", label:"All video lessons recorded"},
+        {id:"p3c", label:"Course hosting platform selected"},
+        {id:"p3d", label:"Course uploaded + structured in platform"},
+        {id:"p3e", label:"Sales page written"},
+        {id:"p3f", label:"Sales page live"},
+        {id:"p3g", label:"Stripe checkout live"},
+        {id:"p3h", label:"Thank you page live"},
+        {id:"p3i", label:"Post-purchase welcome email"},
+        {id:"p3j", label:"Post-purchase email 2 — day 1 kickoff"},
+        {id:"p3k", label:"ManyChat IG flow for course promotion"},
+        {id:"p3l", label:"First sale recorded"},
+      ]},
+      { id:"p4", label:"Future: Resilience Pyramid Flagship Course", tag:"todo", subs:[
+        {id:"p4a", label:"Course concept + outline defined"},
+        {id:"p4b", label:"Pricing strategy decided"},
+        {id:"p4c", label:"Pre-sell / waitlist page live"},
+        {id:"p4d", label:"Content production starts"},
+        {id:"p4e", label:"Course hosted + live"},
+        {id:"p4f", label:"Full launch sequence written"},
+      ]},
+    ]
+  },
+  {
+    id:"email", label:"Email System", color:"#534AB7", dot:"#3C3489",
+    items:[
+      { id:"e1", label:"Kit account setup + segmentation", tag:"built", subs:[
+        {id:"e1a", label:"All forms connected to correct sequences"},
+        {id:"e1b", label:"Segments created: by LM source"},
+        {id:"e1c", label:"Segments created: leads vs buyers"},
+        {id:"e1d", label:"Tags applied consistently"},
+      ]},
+      { id:"e2", label:"Weekly nurture flow (video-to-email)", tag:"todo", subs:[
+        {id:"e2a", label:"Format defined — short email + link to video"},
+        {id:"e2b", label:"First 4 weekly emails written"},
+        {id:"e2c", label:"Recurring send day + time set (recommend Tuesday)"},
+        {id:"e2d", label:"First broadcast sent to 550 subscribers"},
+        {id:"e2e", label:"Open rate baseline recorded"},
+      ]},
+      { id:"e3", label:"Re-engagement sequence", tag:"todo", subs:[
+        {id:"e3a", label:"Defined: what triggers re-engagement (60 days cold)"},
+        {id:"e3b", label:"Email 1 — we miss you / pattern interrupt"},
+        {id:"e3c", label:"Email 2 — best of PTL content"},
+        {id:"e3d", label:"Email 3 — last chance / unsubscribe warning"},
+        {id:"e3e", label:"Sequence live in Kit"},
+      ]},
+    ]
+  },
+  {
+    id:"content", label:"Content Engine", color:"#D4537E", dot:"#993556",
+    items:[
+      { id:"c1", label:"Content strategy + pillars", tag:"built", subs:[
+        {id:"c1a", label:"30-day Reels schedule complete"},
+        {id:"c1b", label:"Dual-video format defined (problem + solution)"},
+        {id:"c1c", label:"Content pillars mapped to Resilience Pyramid"},
+        {id:"c1d", label:"Viral hook library — 50+ hooks documented"},
+      ]},
+      { id:"c2", label:"Batch filming system", tag:"todo", subs:[
+        {id:"c2a", label:"Filming day established (recommend Wednesday)"},
+        {id:"c2b", label:"Script template created"},
+        {id:"c2c", label:"Set / background consistent and ready"},
+        {id:"c2d", label:"First batch filmed (8-10 videos)"},
+        {id:"c2e", label:"Editing workflow locked"},
+        {id:"c2f", label:"2 weeks of content scheduled in Metricool"},
+      ]},
+      { id:"c3", label:"Instagram (14k)", tag:"wip", subs:[
+        {id:"c3a", label:"2 Reels/day posting cadence live"},
+        {id:"c3b", label:"ManyChat keyword triggers on all posts"},
+        {id:"c3c", label:"Bio + link-in-bio optimized"},
+        {id:"c3d", label:"Story system — daily engagement stories"},
+        {id:"c3e", label:"Reached 20k followers"},
+      ]},
+      { id:"c4", label:"TikTok PTL (18.4k)", tag:"wip", subs:[
+        {id:"c4a", label:"1-2 videos/day cadence live"},
+        {id:"c4b", label:"Bio + link optimized"},
+        {id:"c4c", label:"TikTok comment-to-DM automation live"},
+        {id:"c4d", label:"Reached 25k followers"},
+      ]},
+      { id:"c5", label:"TikTok 194k — bridge strategy", tag:"priority", subs:[
+        {id:"c5a", label:"Bridge strategy defined (how to funnel to PTL)"},
+        {id:"c5b", label:"PTL mentioned/linked in bio"},
+        {id:"c5c", label:"Cross-promo content filmed"},
+        {id:"c5d", label:"TikTok Shop commissions tracked monthly"},
+        {id:"c5e", label:"First traffic from 194k account to PTL LM"},
+      ]},
+      { id:"c6", label:"YouTube (1k)", tag:"todo", subs:[
+        {id:"c6a", label:"Repurposing system defined (long-form from short-form)"},
+        {id:"c6b", label:"Channel art + about updated"},
+        {id:"c6c", label:"First long-form video published"},
+        {id:"c6d", label:"Upload cadence set (1/week minimum)"},
+      ]},
+    ]
+  },
+  {
+    id:"tech", label:"Tech Stack", color:"#378ADD", dot:"#185FA5",
+    items:[
+      { id:"t1", label:"Kit", tag:"built", subs:[
+        {id:"t1a", label:"All landing pages live"},
+        {id:"t1b", label:"All sequences connected"},
+        {id:"t1c", label:"Segments + tags clean"},
+      ]},
+      { id:"t2", label:"Stripe", tag:"built", subs:[
+        {id:"t2a", label:"All products loaded"},
+        {id:"t2b", label:"Payouts confirmed"},
+        {id:"t2c", label:"Tax settings configured"},
+      ]},
+      { id:"t3", label:"ManyChat (Instagram)", tag:"built", subs:[
+        {id:"t3a", label:"Connected to Instagram"},
+        {id:"t3b", label:"Keyword trigger for Total Food Storage System live"},
+        {id:"t3c", label:"Keyword trigger for 5-Day Countertop System live"},
+        {id:"t3d", label:"Keyword trigger for Resilience Blueprint live"},
+        {id:"t3e", label:"Keyword triggers for paid offers live"},
+        {id:"t3f", label:"DM sequences tested end-to-end"},
+      ]},
+      { id:"t4", label:"Metricool", tag:"built", subs:[
+        {id:"t4a", label:"All platforms connected"},
+        {id:"t4b", label:"Posting schedule active"},
+        {id:"t4c", label:"Analytics reviewed weekly"},
+      ]},
+      { id:"t5", label:"Course hosting platform", tag:"priority", subs:[
+        {id:"t5a", label:"Platform evaluated (Kajabi / Podia / Teachable / Gumroad)"},
+        {id:"t5b", label:"Platform selected"},
+        {id:"t5c", label:"Account created"},
+        {id:"t5d", label:"72-Hour course uploaded"},
+        {id:"t5e", label:"Checkout connected to Stripe"},
+      ]},
+      { id:"t6", label:"Custom website", tag:"wip", subs:[
+        {id:"t6a", label:"Built + deployed"},
+        {id:"t6b", label:"GA4 installed"},
+        {id:"t6c", label:"Kit forms embedded"},
+        {id:"t6d", label:"All links tested"},
+      ]},
+    ]
+  },
+  {
+    id:"rev", label:"Revenue + Monetization", color:"#E24B4A", dot:"#A32D2D",
+    items:[
+      { id:"r1", label:"First paid sale", tag:"priority", subs:[
+        {id:"r1a", label:"First sale recorded in Stripe"},
+        {id:"r1b", label:"Source of sale documented (which funnel)"},
+        {id:"r1c", label:"Screenshot saved — frame it"},
+      ]},
+      { id:"r2", label:"Revenue tracking", tag:"todo", subs:[
+        {id:"r2a", label:"Simple tracking spreadsheet created"},
+        {id:"r2b", label:"Revenue tracked weekly"},
+        {id:"r2c", label:"$500/mo milestone hit"},
+        {id:"r2d", label:"$1,000/mo milestone hit"},
+        {id:"r2e", label:"$3,000/mo milestone hit"},
+      ]},
+      { id:"r3", label:"TikTok Shop commissions", tag:"built", subs:[
+        {id:"r3a", label:"Active products in Shop"},
+        {id:"r3b", label:"Commission tracking monthly"},
+        {id:"r3c", label:"Best-performing products identified"},
+      ]},
+      { id:"r4", label:"Affiliate partnerships", tag:"todo", subs:[
+        {id:"r4a", label:"Target partners identified (food storage, homestead, prep brands)"},
+        {id:"r4b", label:"First affiliate deal live"},
+        {id:"r4c", label:"Affiliate links in email sequences"},
+      ]},
+    ]
+  },
+];
+
+// ═══════════════════════════════════════════════════════════
+// CALENDAR DATA
+// ═══════════════════════════════════════════════════════════
+
+const WEEKS = [
+  {
+    label:"Week 1 — Apr 6–12 | Foundation Sprint",
+    days:[
+      { name:"Monday", date:"Apr 6", hours:6, note:"TODAY — already used building this OS.", blocks:[
+        { time:"Done", type:"strategy", title:"PTL OS built + business mapped", detail:"You spent today building this system, mapping the business, and locking the framework. That counts. Week 1 starts tomorrow." },
+      ]},
+      { name:"Tuesday", date:"Apr 7", hours:2, blocks:[
+        { time:"8–9am", type:"build", title:"Course hosting platform decision", detail:"Evaluate Kajabi, Podia, Teachable, Gumroad. Pick one. Create account. This is the critical unlock — nothing else ships until this is decided." },
+        { time:"9–10am", type:"email", title:"TFSS welcome sequence — emails 1 + 2", detail:"Write first two emails for Total Food Storage System welcome sequence. Email 1: deliver the tool. Email 2: why food storage matters." },
+      ]},
+      { name:"Wednesday", date:"Apr 8", hours:5, blocks:[
+        { time:"8–9am", type:"email", title:"TFSS sequence — email 3 + bridge email", detail:"Email 3: introduce the paid upgrade. Bridge email: transition subscriber to main nurture flow." },
+        { time:"9–10am", type:"build", title:"72-Hour Quickstart — upload to hosting platform", detail:"Upload existing course content. Structure modules. Write course title + description." },
+        { time:"10am–12pm", type:"batch", title:"Batch film — 6 Reels", detail:"Script and film 6 videos. 3 problem/exposure + 3 system/solution. Use your brand voice: short, declarative, binary contrast close." },
+        { time:"12–1pm", type:"content", title:"Edit + schedule 4 videos in Metricool", detail:"Edit your best 4 from the batch. Schedule 2 for IG + 2 for TikTok across this week." },
+      ]},
+      { name:"Thursday", date:"Apr 9", hours:6, blocks:[
+        { time:"8–10am", type:"build", title:"72-Hour course — sales page + checkout", detail:"Write sales page copy (hook, problem, solution, deliverables, price, CTA). Build in Kit. Connect Stripe. Test end-to-end." },
+        { time:"10am–12pm", type:"build", title:"ManyChat — audit + complete all keyword triggers", detail:"Test every existing flow. Fix broken sequences. Add missing keyword triggers for all 3 LMs. Test every DM delivery." },
+        { time:"12–2pm", type:"email", title:"5-Day Countertop + Blueprint welcome sequences", detail:"Write 3-4 email welcome sequences for both remaining LMs. Deliver → educate → next step structure." },
+        { time:"2–3pm", type:"content", title:"Script 4 Reels — 194k bridge content", detail:"What content bridges the 194k audience to PTL? Overlapping interests. Soft mention of PTL in bio." },
+        { time:"3–4pm", type:"strategy", title:"Week review + Week 2 plan", detail:"What shipped? What's blocked? Update this OS. Set 3 non-negotiables for Week 2." },
+      ]},
+      { name:"Friday", date:"Apr 10", hours:0, off:true },
+      { name:"Saturday", date:"Apr 11", hours:4, blocks:[
+        { time:"8–10am", type:"batch", title:"Batch film — 6 Reels (194k bridge content)", detail:"Film Wednesday's scripts. Cross-promo content. Mention PTL. Drive to link in bio. Soft bridge, not hard sell." },
+        { time:"10am–12pm", type:"content", title:"Edit + schedule Week 2 content", detail:"Edit Saturday batch. Schedule 7 days of content for IG + TikTok in Metricool. Stay ahead." },
+      ]},
+      { name:"Sunday", date:"Apr 12", hours:1, blocks:[
+        { time:"7–8pm", type:"review", title:"Week 1 metrics check", detail:"Check IG + TikTok analytics. Note top performing video. Check email open rates. Log any revenue in tracker." },
+      ]},
+    ]
+  },
+  {
+    label:"Week 2 — Apr 13–19 | Launch the 72-Hour Course",
+    days:[
+      { name:"Monday", date:"Apr 13", hours:6, blocks:[
+        { time:"8–9am", type:"strategy", title:"Week 2 planning — course launch week", detail:"72-Hour course goes live this week. Plan the launch: email to 550, content push, ManyChat trigger." },
+        { time:"9–11am", type:"build", title:"72-Hour course — final QA + go live", detail:"Test checkout. Test delivery email. Test thank you page. Fix anything broken. Flip the switch. It's live." },
+        { time:"11am–1pm", type:"email", title:"First broadcast email to 550 subscribers", detail:"Write and send your first nurture broadcast. Short, punchy, introduces you + links to the course launch. This is your first email to the full list." },
+        { time:"1–3pm", type:"build", title:"Website — homepage + about page", detail:"Start building your custom site. Homepage: who you are, what PTL does, top 3 LMs prominent. About: your story, your why." },
+        { time:"3–4pm", type:"content", title:"Script 72-Hour launch Reels (4 videos)", detail:"Hook = the problem the course solves. Show the before/after. Real stakes. Drive to link in bio." },
+      ]},
+      { name:"Tuesday", date:"Apr 14", hours:2, blocks:[
+        { time:"8–9am", type:"email", title:"Course launch email to list", detail:"Dedicated email to 550 subscribers. Problem → solution → link to course. Keep it under 200 words." },
+        { time:"9–10am", type:"build", title:"ManyChat — 72-Hour course keyword trigger", detail:"Add course keyword trigger. Build DM flow. Test it start to finish." },
+      ]},
+      { name:"Wednesday", date:"Apr 15", hours:5, blocks:[
+        { time:"8–10am", type:"batch", title:"Batch film — 72-Hour launch content (6 videos)", detail:"Film the 4 launch Reels + 2 evergreen problem/exposure videos. High energy. Real stakes." },
+        { time:"10am–12pm", type:"build", title:"Website — resource / start here page", detail:"Build the start here page. Funnel cold visitors to the right LM based on where they are in the journey." },
+        { time:"12–1pm", type:"content", title:"Edit + schedule launch content", detail:"Edit + schedule launch Reels. Drop them across IG + TikTok over 3–4 days for sustained push." },
+      ]},
+      { name:"Thursday", date:"Apr 16", hours:6, blocks:[
+        { time:"8–10am", type:"build", title:"Link-in-bio optimization — all platforms", detail:"Update link-in-bio across IG, TikTok, YouTube, X. Priority order: TFSS free → 72-Hour course → Ebook." },
+        { time:"10am–12pm", type:"email", title:"Write 4 weekly nurture emails (bank ahead)", detail:"Write the next 4 Tuesday nurture emails now. Short. One idea. One link. Never scramble on send day." },
+        { time:"12–2pm", type:"build", title:"Brand kit — lock visual identity", detail:"Finalize colors, fonts, logo variations. Save brand kit in Canva. Apply consistently from here forward." },
+        { time:"2–3pm", type:"content", title:"Script 4 Reels — 194k bridge content", detail:"Focus on what that audience cares about that overlaps with PTL. Overlap is the bridge." },
+        { time:"3–4pm", type:"strategy", title:"Week review + first revenue check", detail:"Did the course sell? How many email clicks? Which content drove opt-ins? Adjust Week 3 accordingly." },
+      ]},
+      { name:"Friday", date:"Apr 17", hours:0, off:true },
+      { name:"Saturday", date:"Apr 18", hours:4, blocks:[
+        { time:"8–10am", type:"batch", title:"Batch film — 6 general PTL Reels", detail:"Back to regular cadence. Mix of problem/exposure + system/solution. Resilience Pyramid layer content." },
+        { time:"10am–12pm", type:"content", title:"Edit + schedule Week 3 content", detail:"Edit batch. Schedule 7 days across IG + TikTok. Always stay 7+ days ahead." },
+      ]},
+      { name:"Sunday", date:"Apr 19", hours:1, blocks:[
+        { time:"7–8pm", type:"review", title:"Week 2 metrics + revenue log", detail:"Log revenue. Track follower count changes. Note email open rates. Screenshot first sale if it happened." },
+      ]},
+    ]
+  },
+  {
+    label:"Week 3 — Apr 20–26 | Website Live + Content Machine",
+    days:[
+      { name:"Monday", date:"Apr 20", hours:6, blocks:[
+        { time:"8–9am", type:"strategy", title:"Week 3 planning — website goes live", detail:"Website ships this week. Content machine locked in. Kit sequences all running." },
+        { time:"9–12pm", type:"build", title:"Website — final build + deploy", detail:"Finish remaining pages. Test all forms, links, checkouts. Point domain. Go live. Do not let this drag into Week 4." },
+        { time:"12–2pm", type:"build", title:"GA4 + UTM tracking setup", detail:"Install GA4. Create UTM parameters for all LM links in bio, emails, and content CTAs. Know where every subscriber comes from." },
+        { time:"2–3pm", type:"content", title:"Viral hook library — build 50 hooks", detail:"Document 50 hooks in a spreadsheet. Categorize: curiosity, fear, identity, contrast, result. This becomes your script fuel." },
+        { time:"3–4pm", type:"email", title:"Re-engagement sequence draft", detail:"Write 3-email re-engagement sequence. Fires automatically at 60 days of no opens. Pattern interrupt → best content → last chance." },
+      ]},
+      { name:"Tuesday", date:"Apr 21", hours:2, blocks:[
+        { time:"8–9am", type:"email", title:"Weekly nurture broadcast", detail:"Send Tuesday email from your pre-written bank. Short. One useful thing. One link. Consistent cadence builds trust." },
+        { time:"9–10am", type:"build", title:"Revenue tracking spreadsheet", detail:"Create the spreadsheet now: date, product, amount, traffic source. Log retroactively from day 1. You need this baseline." },
+      ]},
+      { name:"Wednesday", date:"Apr 22", hours:5, blocks:[
+        { time:"8–10am", type:"batch", title:"Batch film — 6 Reels", detail:"Use your hook library. Film your 6 best hook styles. Prioritize hooks that have proven engagement on the 194k account." },
+        { time:"10am–12pm", type:"build", title:"YouTube — setup + first long-form video", detail:"Update channel art + about. Repurpose your best performing Reel into an 8-12 minute long-form. Upload it." },
+        { time:"12–1pm", type:"content", title:"Edit + schedule Week 4 content", detail:"Edit batch. Schedule in Metricool. Stay ahead." },
+      ]},
+      { name:"Thursday", date:"Apr 23", hours:6, blocks:[
+        { time:"8–10am", type:"build", title:"Affiliate research + first outreach", detail:"Identify 5 prep/homestead/food storage brands with affiliate programs. Apply or reach out. Revenue stream 3." },
+        { time:"10am–12pm", type:"email", title:"All LM sequences — final audit", detail:"Test every sequence end-to-end. All 3 LM welcome sequences live and firing. Bridge emails working. Segments clean." },
+        { time:"12–2pm", type:"content", title:"90-day content topic bank", detail:"Map all 6 Resilience Pyramid layers to content topics. 15 topics per layer = 90 days of fuel. Never stare at a blank page." },
+        { time:"2–3pm", type:"strategy", title:"3-week revenue review", detail:"What has generated revenue? What hasn't? Where did subscribers come from? Double down on what's working." },
+        { time:"3–4pm", type:"build", title:"Community research — Skool vs Circle", detail:"Evaluate both platforms. Decide if community is a Q2 or Q3 initiative. Don't build too early — audience first." },
+      ]},
+      { name:"Friday", date:"Apr 24", hours:0, off:true },
+      { name:"Saturday", date:"Apr 25", hours:4, blocks:[
+        { time:"8–10am", type:"batch", title:"Batch film — 6 Reels", detail:"Focus on food storage + countertop system content. These convert directly to your top LMs." },
+        { time:"10am–12pm", type:"content", title:"Edit + schedule + YouTube video 2", detail:"Edit batch. Schedule social content. Repurpose second-best Reel into long-form YouTube." },
+      ]},
+      { name:"Sunday", date:"Apr 26", hours:1, blocks:[
+        { time:"7–8pm", type:"review", title:"Week 3 metrics + monthly outlook", detail:"End of Week 3. Review all metrics. Set 30-day goals: revenue target, list size target, follower targets." },
+      ]},
+    ]
+  },
+  {
+    label:"Week 4 — Apr 27–May 3 | Optimize + Scale",
+    days:[
+      { name:"Monday", date:"Apr 27", hours:6, blocks:[
+        { time:"8–9am", type:"strategy", title:"Month 1 debrief + Month 2 plan", detail:"What worked. What didn't. Where did subscribers come from. Which content drove opt-ins. Which product sold. Lock Month 2 priorities." },
+        { time:"9–11am", type:"build", title:"Top funnel optimization", detail:"Improve the #1 performing LM landing page. Test a new headline or CTA. Small conversion rate gains compound fast." },
+        { time:"11am–1pm", type:"email", title:"Write next 4 weekly nurture emails", detail:"Stay 4 weeks ahead of your Tuesday broadcast. Never scramble on send day. Batch it. Done." },
+        { time:"1–3pm", type:"content", title:"Flagship course — outline draft", detail:"Begin outlining the Resilience Pyramid flagship course. 6 modules (one per layer). Define the transformation arc." },
+        { time:"3–4pm", type:"build", title:"194k bridge — dedicated strategy session", detail:"Define exactly how the 194k becomes a PTL growth engine. Content overlap map. Bridge CTA. Execute the plan." },
+      ]},
+      { name:"Tuesday", date:"Apr 28", hours:2, blocks:[
+        { time:"8–9am", type:"email", title:"Weekly nurture broadcast", detail:"Send Tuesday email. If you have a win — first sale, milestone, breakthrough — share it. Real moments convert." },
+        { time:"9–10am", type:"review", title:"ManyChat flow performance review", detail:"Which keyword triggers are firing most? Which have low pickup? Fix or rewrite underperformers." },
+      ]},
+      { name:"Wednesday", date:"Apr 29", hours:5, blocks:[
+        { time:"8–10am", type:"batch", title:"Batch film — 8 Reels (bigger batch)", detail:"You are in rhythm now. Film 8. Stay 2 full weeks ahead in the content buffer. Never film under pressure." },
+        { time:"10am–12pm", type:"build", title:"Upsell flow — free to paid upgrade path", detail:"Map and build the upsell path: free TFSS → Tier 1 upgrade. Free LM opt-in → ebook. Automated. Set it. Forget it." },
+        { time:"12–1pm", type:"content", title:"Edit + schedule 2 weeks of content", detail:"Edit full batch. Schedule 14 days out in Metricool. Buffer is protection. Protect it." },
+      ]},
+      { name:"Thursday", date:"Apr 30", hours:6, blocks:[
+        { time:"8–10am", type:"build", title:"Pre-sell page — flagship course waitlist", detail:"Build a simple waitlist page. One hook. One promise. One email field. Start collecting interest before you build." },
+        { time:"10am–12pm", type:"email", title:"Waitlist email to current subscribers", detail:"Email your list about the flagship course. Warm them up. Tag who clicks as interested. That's your launch list." },
+        { time:"12–2pm", type:"content", title:"YouTube video 3 + repurposing system", detail:"Repurpose third Reel into long-form. Codify the repurposing template so it takes 30 min, not 3 hours." },
+        { time:"2–3pm", type:"strategy", title:"May content calendar", detail:"Plan May content by Resilience Pyramid layer. Topics, hooks, key promotions. Systematic. Not spontaneous." },
+        { time:"3–4pm", type:"review", title:"Full OS audit", detail:"Open this file. Every red item — why is it red? Reprioritize ruthlessly. Cut what doesn't matter yet." },
+      ]},
+      { name:"Friday", date:"May 1", hours:0, off:true },
+      { name:"Saturday", date:"May 2", hours:4, blocks:[
+        { time:"8–10am", type:"batch", title:"Batch film — 6 Reels (Resilience Pyramid layers)", detail:"One video per Resilience Pyramid layer. Educational + practical. These build authority and feed the flagship course waitlist." },
+        { time:"10am–12pm", type:"content", title:"Edit + schedule + YouTube video 4", detail:"Edit batch. Upload YouTube. Schedule social. Stay ahead." },
+      ]},
+      { name:"Sunday", date:"May 3", hours:1, blocks:[
+        { time:"7–8pm", type:"review", title:"Month 1 final metrics — baseline locked", detail:"Log everything: revenue, list size, followers, top content, top funnel source. This is your Month 1 baseline. Everything gets measured against this." },
+      ]},
+    ]
+  },
+];
+
+// ═══════════════════════════════════════════════════════════
+// AUTOMATIONS DATA
+// ═══════════════════════════════════════════════════════════
+
+const AUTOMATIONS = [
+  {
+    who:"claude", icon:"⚡", iconBg:"#E6F1FB",
+    title:"Weekly email drafting",
+    desc:"Every week, give Claude your video topic or key idea. Claude drafts your Tuesday nurture email in your brand voice — short, direct, one hook, one link. Takes you from 60 min to 10 min review + send.",
+    save:"Saves ~3 hours/week"
+  },
+  {
+    who:"claude", icon:"✍️", iconBg:"#E6F1FB",
+    title:"Reel script generation from hook",
+    desc:"Give Claude a hook from your viral hook library. It writes the full script in your voice — problem open, visible failure moment, system reveal, binary contrast close. Ready to film in minutes.",
+    save:"Saves ~2 hours/week"
+  },
+  {
+    who:"claude", icon:"📋", iconBg:"#E6F1FB",
+    title:"Sales page copywriting",
+    desc:"Paste your product details into Claude. It outputs a full sales page using your brand voice framework — hook, stakes, solution, proof, CTA. You edit and publish. Done in one session.",
+    save:"Saves 4–6 hours per product"
+  },
+  {
+    who:"manychat", icon:"💬", iconBg:"#E1F5EE",
+    title:"Comment-to-DM lead capture (Instagram)",
+    desc:"Set keyword triggers on every Reel CTA. When someone comments the keyword, ManyChat auto-DMs them the LM landing page link. You capture leads while you sleep. Already partially live — finish covering all 3 LMs + paid offers.",
+    save:"Runs 24/7 — zero manual work"
+  },
+  {
+    who:"kit", icon:"📧", iconBg:"#FAEEDA",
+    title:"Automated welcome + nurture sequences",
+    desc:"Every lead magnet has its own welcome sequence in Kit. The moment someone opts in, the sequence fires automatically — deliver the lead magnet, educate, bridge to nurture. Set it once. Runs forever.",
+    save:"Runs 24/7 — zero manual work"
+  },
+  {
+    who:"kit", icon:"🔁", iconBg:"#FAEEDA",
+    title:"Re-engagement automation",
+    desc:"Build a 3-email re-engagement sequence that fires automatically when a subscriber hits 60 days of no opens. Cleans your list, reactivates warm leads, and protects deliverability. Build once, runs forever.",
+    save:"Saves manual list cleanup time"
+  },
+  {
+    who:"metricool", icon:"📅", iconBg:"#FBEAF0",
+    title:"Batch scheduling — 2 weeks at a time",
+    desc:"Every Wednesday batch film + edit session feeds into Metricool. Schedule 14 days of content across IG and TikTok in one sitting. Never scramble for content on posting day. The system posts while you build.",
+    save:"Saves daily decision fatigue"
+  },
+  {
+    who:"claude", icon:"🔍", iconBg:"#E6F1FB",
+    title:"Content repurposing — Reel to YouTube",
+    desc:"Paste your Reel script into Claude. It expands it into a full YouTube script (8–12 min) with intro hook, structured sections, and outro CTA. One piece of content becomes two. Scales output without scaling time.",
+    save:"Saves 2–3 hours per YouTube video"
+  },
+  {
+    who:"cowork", icon:"🖥️", iconBg:"#EEEDFE",
+    title:"Routine task automation (Cowork)",
+    desc:"Use Cowork to automate repetitive desktop tasks: moving files from your editing folder to upload folders, renaming video files to match your naming convention, opening your weekly review checklist every Sunday at 7pm. Offload the boring admin.",
+    save:"Saves 30–60 min/week of admin"
+  },
+  {
+    who:"claude", icon:"📊", iconBg:"#E6F1FB",
+    title:"Weekly metrics analysis",
+    desc:"Every Sunday, paste your platform analytics into Claude. It identifies your top performing content, flags trends, and tells you what to double down on next week. Turns raw numbers into a clear action.",
+    save:"Saves 1 hour of analysis/week"
+  },
+  {
+    who:"manychat", icon:"🛒", iconBg:"#E1F5EE",
+    title:"Paid offer DM flows (Instagram)",
+    desc:"When someone asks about a product in comments or DMs, ManyChat can auto-respond with a personalized message + direct link to the sales page. Shortens the path from interest to checkout. Build these for ebook + 72-Hour course.",
+    save:"Converts passive interest to sales"
+  },
+  {
+    who:"kit", icon:"⬆️", iconBg:"#FAEEDA",
+    title:"Post-purchase upsell sequence",
+    desc:"After someone buys the ebook, Kit automatically sends a sequence introducing the paid calculator upgrade. After they buy the free calculator, they get introduced to Tier 1. Automated upsell path — no manual follow-up.",
+    save:"Increases revenue per customer automatically"
+  },
+];
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+
+const SK = "ptl_os_v3";
+function loadState() { try { return JSON.parse(localStorage.getItem(SK)) || {}; } catch { return {}; } }
+function saveState(s) { try { localStorage.setItem(SK, JSON.stringify(s)); } catch {} }
+let STATE = loadState();
+let openPillars = {};
+let openItems = {};
+let openDays = {};
+
+// ═══════════════════════════════════════════════════════════
+// PROGRESS
+// ═══════════════════════════════════════════════════════════
+
+function getAllSubIds() {
+  const ids = [];
+  PILLARS.forEach(p => p.items.forEach(item => item.subs.forEach(s => ids.push(s.id))));
+  return ids;
+}
+
+function updateGlobalProgress() {
+  const ids = getAllSubIds();
+  const total = ids.length;
+  const done = ids.filter(id => STATE[id]).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById("gp-fill").style.width = pct + "%";
+  document.getElementById("gp-pct").textContent = pct + "%";
+  document.getElementById("gp-sub").textContent = done + " of " + total + " tasks done";
+  document.getElementById("celebrate").style.display = (done === total && total > 0) ? "block" : "none";
+}
+
+function getPillarProgress(pillar) {
+  const ids = [];
+  pillar.items.forEach(item => item.subs.forEach(s => ids.push(s.id)));
+  const done = ids.filter(id => STATE[id]).length;
+  return { done, total: ids.length };
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER CHECKLIST
+// ═══════════════════════════════════════════════════════════
+
+function renderChecklist() {
+  const container = document.getElementById("pillars-container");
+  container.innerHTML = "";
+
+  PILLARS.forEach(p => {
+    const { done, total } = getPillarProgress(p);
+    const pct = total ? Math.round((done / total) * 100) : 0;
+
+    const pillarEl = document.createElement("div");
+    pillarEl.className = "pillar";
+
+    const header = document.createElement("div");
+    header.className = "pillar-header";
+    header.onclick = () => {
+      openPillars[p.id] = !openPillars[p.id];
+      renderChecklist();
+    };
+    header.innerHTML = `
+      <div class="pillar-dot" style="background:${p.dot}"></div>
+      <div class="pillar-name">${p.label}</div>
+      <div class="pillar-stats" style="margin-right:10px">${done}/${total}</div>
+      <div class="pillar-mini-bar"><div class="pillar-mini-fill" style="width:${pct}%;background:${p.color}"></div></div>
+      <div class="pillar-chevron${openPillars[p.id] ? " open" : ""}" style="margin-left:10px">&#9654;</div>
+    `;
+    pillarEl.appendChild(header);
+
+    const body = document.createElement("div");
+    body.className = "pillar-body" + (openPillars[p.id] ? " open" : "");
+
+    p.items.forEach(item => {
+      const itemAllDone = item.subs.every(s => STATE[s.id]);
+      const itemGroup = document.createElement("div");
+      itemGroup.className = "item-group";
+
+      const itemHeader = document.createElement("div");
+      itemHeader.className = "item-header";
+      itemHeader.onclick = (e) => {
+        if (e.target.type === "checkbox") return;
+        openItems[item.id] = !openItems[item.id];
+        renderChecklist();
+      };
+
+      const tagMap = { built:"tag-built", wip:"tag-wip", todo:"tag-todo", priority:"tag-priority" };
+      const tagLabels = { built:"Built", wip:"In progress", todo:"To do", priority:"Priority" };
+
+      itemHeader.innerHTML = `
+        <input type="checkbox" class="item-checkbox" ${itemAllDone ? "checked" : ""} onclick="toggleItem('${item.id}', event)">
+        <div class="item-title${itemAllDone ? " done" : ""}">${item.label}</div>
+        <span class="item-tag ${tagMap[item.tag]}">${tagLabels[item.tag]}</span>
+        <span class="item-expand${openItems[item.id] ? " open" : ""}">&#9654;</span>
+      `;
+      itemGroup.appendChild(itemHeader);
+
+      const subList = document.createElement("div");
+      subList.className = "subtask-list" + (openItems[item.id] ? " open" : "");
+
+      item.subs.forEach(sub => {
+        const subRow = document.createElement("div");
+        subRow.className = "subtask";
+        subRow.innerHTML = `
+          <input type="checkbox" ${STATE[sub.id] ? "checked" : ""} onclick="toggleSub('${sub.id}')">
+          <span class="subtask-label${STATE[sub.id] ? " done" : ""}">${sub.label}</span>
+        `;
+        subList.appendChild(subRow);
+      });
+
+      itemGroup.appendChild(subList);
+      body.appendChild(itemGroup);
+    });
+
+    pillarEl.appendChild(body);
+    container.appendChild(pillarEl);
+  });
+
+  updateGlobalProgress();
+}
+
+function toggleSub(id) {
+  STATE[id] = !STATE[id];
+  saveState(STATE);
+  renderChecklist();
+}
+
+function toggleItem(itemId, e) {
+  e.stopPropagation();
+  const pillar = PILLARS.find(p => p.items.find(i => i.id === itemId));
+  const item = pillar.items.find(i => i.id === itemId);
+  const allDone = item.subs.every(s => STATE[s.id]);
+  item.subs.forEach(s => { STATE[s.id] = !allDone; });
+  saveState(STATE);
+  renderChecklist();
+}
+
+function resetAll() {
+  if (!confirm("Reset all progress? This cannot be undone.")) return;
+  STATE = {};
+  saveState(STATE);
+  renderChecklist();
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER CALENDAR
+// ═══════════════════════════════════════════════════════════
+
+function renderCalendar() {
+  const container = document.getElementById("calendar-container");
+  container.innerHTML = "";
+
+  const typeLabels = { build:"Build", content:"Content", strategy:"Strategy", email:"Email", review:"Review", batch:"Batch Film" };
+
+  WEEKS.forEach((week, wi) => {
+    const weekEl = document.createElement("div");
+    weekEl.className = "week-block";
+
+    const wLabel = document.createElement("div");
+    wLabel.className = "week-label";
+    wLabel.textContent = week.label;
+    weekEl.appendChild(wLabel);
+
+    week.days.forEach((day, di) => {
+      const dayCard = document.createElement("div");
+      dayCard.className = "day-card" + (day.off ? " day-off" : "");
+
+      const dayHeader = document.createElement("div");
+      dayHeader.className = "day-header";
+      const key = `w${wi}d${di}`;
+      dayHeader.onclick = () => {
+        if (day.off) return;
+        openDays[key] = !openDays[key];
+        renderCalendar();
+      };
+      dayHeader.innerHTML = `
+        <div class="day-name">${day.name}</div>
+        <div class="day-date" style="color:var(--text-faint)">${day.date}</div>
+        <div class="day-hours"><span>${day.off ? "Day off" : day.hours + " hrs"}</span></div>
+        ${!day.off ? `<div class="pillar-chevron${openDays[key] ? " open" : ""}" style="margin-left:8px;color:var(--text-faint)">&#9654;</div>` : ""}
+      `;
+      dayCard.appendChild(dayHeader);
+
+      if (!day.off && day.blocks) {
+        const dayBody = document.createElement("div");
+        dayBody.className = "day-body" + (openDays[key] ? " open" : "");
+
+        day.blocks.forEach(block => {
+          const row = document.createElement("div");
+          row.className = "time-block-row";
+          row.innerHTML = `
+            <div class="time-col">${block.time}</div>
+            <div class="task-col">
+              <div class="block-type type-${block.type}">${typeLabels[block.type]}</div>
+              <div class="task-title">${block.title}</div>
+              <div class="task-detail">${block.detail}</div>
+            </div>
+          `;
+          dayBody.appendChild(row);
+        });
+
+        dayCard.appendChild(dayBody);
+      } else if (day.off) {
+        const msg = document.createElement("div");
+        msg.className = "day-off-msg";
+        msg.textContent = "Rest. Recover. Let the system run.";
+        dayCard.appendChild(msg);
+      }
+
+      weekEl.appendChild(dayCard);
+    });
+
+    container.appendChild(weekEl);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER AUTOMATIONS
+// ═══════════════════════════════════════════════════════════
+
+function renderAutomations() {
+  const container = document.getElementById("auto-container");
+
+  const whoLabels = { claude:"Claude AI", manychat:"ManyChat", kit:"Kit (Email)", cowork:"Cowork", metricool:"Metricool" };
+  const whoClass = { claude:"who-claude", manychat:"who-manychat", kit:"who-kit", cowork:"who-cowork", metricool:"who-metricool" };
+
+  const secTitle = document.createElement("div");
+  secTitle.className = "section-title";
+  secTitle.textContent = "Automation opportunities — tools + time savings";
+  container.appendChild(secTitle);
+
+  AUTOMATIONS.forEach(a => {
+    const card = document.createElement("div");
+    card.className = "auto-card";
+    card.innerHTML = `
+      <div class="auto-header">
+        <div class="auto-icon" style="background:${a.iconBg}">${a.icon}</div>
+        <div class="auto-body-text">
+          <div class="auto-title">${a.title}</div>
+          <span class="auto-who ${whoClass[a.who]}">${whoLabels[a.who]}</span>
+          <div class="auto-desc">${a.desc}</div>
+          <div class="auto-time-save">⏱ ${a.save}</div>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════════════════
+
+function switchTab(tab) {
+  document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".nav-tab").forEach(el => el.classList.remove("active"));
+  document.getElementById("tab-" + tab).classList.add("active");
+  event.target.classList.add("active");
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+
+renderChecklist();
+renderCalendar();
+renderAutomations();
+</script>
+</body>
+</html>
